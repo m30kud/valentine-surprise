@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Forever ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--pink:#ff3c6f;
+--glass:rgba(255,255,255,0.18);
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+height:100vh;
+overflow:hidden;
+background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+color:#111;
+}
+
+/* SECTIONS */
+section{
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+padding:20px;
+opacity:0;
+transform:scale(0.95);
+transition:0.6s ease;
+}
+
+section.active{
+opacity:1;
+transform:scale(1);
+z-index:2;
+}
+
+/* CARD */
+.card{
+background:var(--glass);
+backdrop-filter:blur(25px);
+border-radius:25px;
+padding:clamp(20px,5vw,40px);
+width:95%;
+max-width:600px;
+text-align:center;
+box-shadow:0 0 40px rgba(255,255,255,0.4);
+}
+
+h1{
+font-family:'Great Vibes',cursive;
+font-size:clamp(2rem,5vw,3rem);
+margin-bottom:15px;
+}
+
+button,input,select{
+padding:12px 20px;
+border-radius:30px;
+border:none;
+margin:10px;
+font-size:1rem;
+}
+
+button{
+background:var(--pink);
+color:white;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{transform:scale(1.05)}
+
+input,select{width:85%}
+
+/* QUIZ */
+.correct{border:2px solid lime}
+.wrong{border:2px solid red}
+
+/* PROGRESS BAR */
+.progress{
+width:100%;
+background:white;
+border-radius:20px;
+height:20px;
+overflow:hidden;
+margin:15px 0;
+}
+.progress-bar{
+height:100%;
+width:0%;
+background:var(--pink);
+transition:0.3s;
+}
+
+/* HEART FLOAT */
+.hearts{
+position:fixed;
+width:100%;
+height:100%;
+z-index:-1;
+overflow:hidden;
+}
+
+.heart{
+position:absolute;
+font-size:20px;
+animation:float 8s linear infinite;
+opacity:0.7;
+}
+
+@keyframes float{
+0%{transform:translateY(100vh) scale(0.5);opacity:0}
+50%{opacity:1}
+100%{transform:translateY(-10vh) scale(1.2);opacity:0}
+}
+
+/* CONFETTI */
+.confetti{
+position:fixed;
+width:10px;
+height:10px;
+background:red;
+top:-10px;
+animation:fall 5s linear forwards;
+}
+
+@keyframes fall{
+to{
+transform:translateY(110vh) rotate(720deg);
+opacity:0;
+}
+}
+</style>
+</head>
+<body>
+
+<div class="hearts"></div>
+
+<!-- PAGE 1 -->
+<section id="page1" class="active">
+<div class="card">
+<h1>Hi Anjalee ❤️</h1>
+<input type="password" id="password" placeholder="Our Anniversary">
+<p><small>Hint: When We First Met? YYYYMMDD</small></p>
+<button onclick="checkPassword()">Enter My Heart</button>
+<p id="error"></p>
+</div>
+</section>
+
+<!-- PAGE 2 -->
+<section id="page2">
+<div class="card">
+<h1>My Letter To You 💌</h1>
+<p id="loveLetter"></p>
+<button onclick="nextPage(3)">Next 💕</button>
+</div>
+</section>
+
+<!-- PAGE 3 QUIZ -->
+<section id="page3">
+<div class="card">
+<h1>Love Quiz 💖</h1>
+
+<p>Where did we first meet?</p>
+<select id="q1">
+<option>Choose</option>
+<option>Negombo</option>
+<option>Colombo</option>
+<option>Chilaw</option>
+</select>
+
+<p>Our anniversary month?</p>
+<select id="q2">
+<option>Choose</option>
+<option>October</option>
+<option>April</option>
+<option>September</option>
+</select>
+
+<p>What am I without you?</p>
+<select id="q3">
+<option>Choose</option>
+<option>Nothing</option>
+<option>Happy</option>
+<option>Complete</option>
+</select>
+
+<button onclick="checkQuiz()">Continue 💋</button>
+</div>
+</section>
+
+<!-- PAGE 4 GAME -->
+<section id="page4">
+<div class="card">
+<h1>Fill My Heart 💘</h1>
+<div class="progress"><div class="progress-bar" id="bar"></div></div>
+<div id="gameArea"></div>
+<button id="gameBtn" onclick="nextPage(5)" style="display:none;">Next ❤️</button>
+</div>
+</section>
+
+<!-- PAGE 5 FINAL -->
+<section id="page5">
+<div class="card">
+<h1>Will you be my Valentine? 💖</h1>
+<button onclick="yesAnswer()">Yes</button>
+<button id="noBtn" onclick="moveNo()">No</button>
+</div>
+</section>
+
+<!-- SOUNDS -->
+<audio id="clap" src="clap.mp3"></audio>
+<audio id="happy" src="happy.mp3"></audio>
+<audio id="boom" src="boom.mp3"></audio>
+<audio id="bgMusic" loop>
+  <source src="bg.mp3" type="audio/mpeg">
+</audio>
+
+
+<script>
+const ANNIVERSARY_PASSWORD="20251012";
+
+function nextPage(num){
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+document.getElementById("page"+num).classList.add("active");
+if(num===2) typeLetter();
+}
+
+function checkPassword(){
+document.getElementById("bgMusic").play();
+if(password.value===ANNIVERSARY_PASSWORD){
+nextPage(2);
+}else{
+error.innerHTML="Are you forgot our anniversary? 😢";
+}
+}
+
+/* TYPING */
+const letterText="From the moment we met, my world changed. You are my happiness, my peace, and my forever love.";
+function typeLetter(){
+let i=0;
+loveLetter.innerHTML="";
+let interval=setInterval(()=>{
+loveLetter.innerHTML+=letterText[i];
+i++;
+if(i>=letterText.length)clearInterval(interval);
+},40);
+}
+
+/* QUIZ */
+function checkQuiz(){
+let correct=0;
+if(q1.value==="Negombo"){q1.className="correct";correct++;}else{q1.className="wrong";}
+if(q2.value==="October"){q2.className="correct";correct++;}else{q2.className="wrong";}
+if(q3.value==="Complete"){q3.className="correct";correct++;}else{q3.className="wrong";}
+if(correct===3) nextPage(4);
+}
+
+/* GAME */
+let progress=0;
+for(let i=0;i<20;i++){
+let heart=document.createElement("span");
+heart.innerHTML="💖";
+heart.style.fontSize="2rem";
+heart.style.cursor="pointer";
+heart.onclick=function(){
+progress+=5;
+bar.style.width=progress+"%";
+this.remove();
+if(progress>=100){
+gameBtn.style.display="inline-block";
+}
+}
+gameArea.appendChild(heart);
+}
+
+/* MOBILE FRIENDLY NO BUTTON */
+function moveNo(){
+let btn=document.getElementById("noBtn");
+if(window.innerWidth < 768){
+btn.innerText="No Button Disabled 😝";
+return;
+}
+let maxX=window.innerWidth - btn.offsetWidth - 40;
+let maxY=window.innerHeight - btn.offsetHeight - 40;
+btn.style.position="fixed";
+btn.style.left=Math.random()*maxX+"px";
+btn.style.top=Math.random()*maxY+"px";
+}
+
+/* CONFETTI */
+function confettiBlast(){
+for(let i=0;i<150;i++){
+let conf=document.createElement("div");
+conf.className="confetti";
+conf.style.left=Math.random()*100+"vw";
+conf.style.background=`hsl(${Math.random()*360},100%,50%)`;
+conf.style.animationDuration=(2+Math.random()*2)+"s";
+document.body.appendChild(conf);
+setTimeout(()=>conf.remove(),3000);
+}
+}
+
+/* YES ANSWER */
+function yesAnswer(){
+confettiBlast();
+document.getElementById("clap").play();
+document.getElementById("happy").play();
+document.getElementById("boom").play();
+setTimeout(()=>alert("Hoooooooray ❤️ Love You Babe"),800);
+
+}
+
+/* FLOAT HEARTS */
+for(let i=0;i<40;i++){
+let h=document.createElement("div");
+h.className="heart";
+h.innerHTML="❤️";
+h.style.left=Math.random()*100+"%";
+h.style.animationDuration=(5+Math.random()*5)+"s";
+document.querySelector(".hearts").appendChild(h);
+}
+</script>
+
+</body>
+</html>
